@@ -18,7 +18,9 @@ import (
 const (
 	defaultBaud    = 115200
 	maximumCurrent = 1000.0
+	minimumCurrent = 0.0
 	maximumTemp    = 150.0
+	minimumTemp    = -100.0
 	lolinS3Vid     = "303a"
 	lolinS3Pid     = "1001"
 )
@@ -182,7 +184,7 @@ func (d *Device) applyReport(value report) {
 
 	probes := make([]TemperatureProbe, 0, len(value.Temperatures))
 	for index, item := range value.Temperatures {
-		if math.IsNaN(item.Value) || math.IsInf(item.Value, 0) || item.Value < -100 || item.Value > maximumTemp {
+		if math.IsNaN(item.Value) || math.IsInf(item.Value, 0) || item.Value < minimumTemp || item.Value > maximumTemp {
 			continue
 		}
 		name := strings.TrimSpace(item.Name)
@@ -194,7 +196,7 @@ func (d *Device) applyReport(value report) {
 
 	sensors := make([]CurrentSensor, 0, len(value.Currents))
 	for index, item := range value.Currents {
-		if math.IsNaN(item.Value) || math.IsInf(item.Value, 0) || item.Value < 0 || item.Value > maximumCurrent {
+		if math.IsNaN(item.Value) || math.IsInf(item.Value, 0) || item.Value < minimumCurrent || item.Value > maximumCurrent {
 			continue
 		}
 		name := strings.TrimSpace(item.Name)
