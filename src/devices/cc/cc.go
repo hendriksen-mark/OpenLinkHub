@@ -99,7 +99,6 @@ var (
 		"liquid-temperature",
 		"marquee",
 		"nebula",
-		"led",
 		"off",
 		"rain",
 		"rainbow",
@@ -377,6 +376,8 @@ func Init(vendorId, productId uint16, serial, path string) *common.Device {
 			100: "Arc",
 			101: "Double Arc",
 			102: "Animation",
+			103: "Dots",
+			104: "Fill",
 		},
 		LCDRotations: map[int]string{
 			0: "default",
@@ -1569,7 +1570,8 @@ func (d *Device) getDevices() int {
 		if d.Debug {
 			logger.Log(logger.Fields{"serial": d.Serial, "status": status, "device": d.Product, "channel": i}).Info("getDevices() - Speed")
 		}
-		if status == 0x07 {
+		// 0x07: connected and spinning; 0x02: connected but not spinning (zero-RPM / no tach signal)
+		if status == 0x07 || status == 0x02 {
 			// Get a persistent speed profile. Fallback to Normal is anything fails
 			speedProfile := "Normal"
 			label := "Set Label"
@@ -2137,7 +2139,8 @@ func (d *Device) getDeviceData() {
 
 		currentSensor := sensorData[s : s+2]
 		status := channels[6:][i]
-		if status == 0x07 {
+		// 0x07: connected and spinning; 0x02: connected but not spinning (zero-RPM / no tach signal)
+		if status == 0x07 || status == 0x02 {
 			if _, ok := d.Devices[m]; ok {
 				rpm := int16(binary.LittleEndian.Uint16(currentSensor))
 				if rpm > 20 {
@@ -2922,6 +2925,61 @@ func (d *Device) UpdateRgbProfile(channelId int, profile string) uint8 {
 		} else {
 			return 0
 		}
+	}
+
+	d.saveDeviceProfile() // Save profile
+	if d.activeRgb != nil {
+		d.activeRgb.Exit <- true
+		d.activeRgb = nil
+	}
+	d.setDeviceColor()
+	return 1
+}
+
+// UpdateRgbProfileBulk will update RGB profile on selected channels
+func (d *Device) UpdateRgbProfileBulk(channelIds []int, profile string) uint8 {
+	if d.DeviceProfile == nil || len(channelIds) == 0 {
+		return 0
+	}
+
+	if d.DeviceProfile.OpenRGBIntegration {
+		return 4
+	}
+
+	if d.DeviceProfile.RGBCluster {
+		return 5
+	}
+
+	if d.GetRgbProfile(profile) == nil {
+		logger.Log(logger.Fields{"serial": d.Serial, "profile": profile}).Warn("Non-existing RGB profile")
+		return 0
+	}
+
+	hasPump := false
+	for _, device := range d.Devices {
+		if device.ContainsPump {
+			hasPump = true
+			break
+		}
+	}
+
+	if profile == "liquid-temperature" {
+		if !hasPump {
+			logger.Log(logger.Fields{"serial": d.Serial, "profile": profile}).Warn("Unable to apply liquid-temperature profile without a pump of AIO")
+			return 2
+		}
+	}
+
+	for _, channelId := range channelIds {
+		if _, ok := d.RgbDevices[channelId]; !ok {
+			return 0
+		}
+	}
+
+	d.DeviceProfile.MultiRGB = profile
+	for _, channelId := range channelIds {
+		d.DeviceProfile.RGBProfiles[channelId] = profile // Set profile
+		d.RgbDevices[channelId].RGB = profile
 	}
 
 	d.saveDeviceProfile() // Save profile
@@ -3770,12 +3828,55 @@ func (d *Device) setupLCD(reload bool) {
 						case 4: // GPU utilization
 							val = systeminfo.GetGPUUtilization()
 							sensor = 4
+							break
+						case 5: // Pump speed
+							val = int(d.getPumpSpeed())
+							sensor = 5
+							arcType = 5
+							break
+						case 6: // Temperature Probe
+							val = 0
+							sensor = 6
+							arcType = 6
+							break
 						}
 						image := lcd.GenerateArcScreenImage(arcType, sensor, val)
 						if image == nil {
 							break // Fail
 						}
 						d.transferToLcd(image)
+					}
+				case lcd.DisplayDots:
+					{
+						values := []float32{
+							temperatures.GetCpuTemperature(),
+							temperatures.GetGpuTemperature(),
+							d.getLiquidTemperature(),
+							float32(systeminfo.GetCpuUtilization()),
+							float32(systeminfo.GetGPUUtilization()),
+							float32(d.getPumpSpeed()),
+							0, // Temperature probe placeholder
+						}
+						image := lcd.GenerateDotsScreenImage(values)
+						if image != nil {
+							d.transferToLcd(image)
+						}
+					}
+				case lcd.DisplayFill:
+					{
+						values := []float32{
+							temperatures.GetCpuTemperature(),
+							temperatures.GetGpuTemperature(),
+							d.getLiquidTemperature(),
+							float32(systeminfo.GetCpuUtilization()),
+							float32(systeminfo.GetGPUUtilization()),
+							float32(d.getPumpSpeed()),
+							0, // Temperature probe placeholder
+						}
+						image := lcd.GenerateFillScreenImage(values)
+						if image != nil {
+							d.transferToLcd(image)
+						}
 					}
 				case lcd.DisplayDoubleArc:
 					{
@@ -3785,6 +3886,8 @@ func (d *Device) setupLCD(reload bool) {
 							d.getLiquidTemperature(),
 							float32(systeminfo.GetCpuUtilization()),
 							float32(systeminfo.GetGPUUtilization()),
+							float32(d.getPumpSpeed()),
+							0, // Temperature probe placeholder
 						}
 						image := lcd.GenerateDoubleArcScreenImage(values)
 						if image != nil {

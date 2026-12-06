@@ -5,6 +5,7 @@ package nightsabreW
 // License: GPL-3.0 or later
 
 import (
+	"OpenLinkHub/src/appmonitor"
 	"OpenLinkHub/src/cluster"
 	"OpenLinkHub/src/common"
 	"OpenLinkHub/src/config"
@@ -146,6 +147,7 @@ var (
 	cmdButtonOptimization     = []byte{0x01, 0xb0, 0x00}
 	cmdLiftHeight             = []byte{0x01, 0x06, 0x00}
 	cmdBatteryLevel           = []byte{0x02, 0x0f}
+	cmdBatteryCharge          = []byte{0x02, 0x10}
 	cmdHeartbeat              = []byte{0x12}
 	bufferSize                = 64
 	bufferSizeWrite           = bufferSize + 1
@@ -232,6 +234,7 @@ func Init(vendorId, slipstreamId, productId uint16, dev *common.Slipstream, endp
 			9:  "Mouse",
 			10: "Macro",
 			11: "Profile Switch",
+			23: "Global Profile",
 		},
 		InputActions:      inputmanager.GetInputActions(),
 		keyAssignmentFile: "/database/key-assignments/nightsabreW.json",
@@ -250,6 +253,17 @@ func Init(vendorId, slipstreamId, productId uint16, dev *common.Slipstream, endp
 	d.loadKeyAssignments() // Key Assignments
 	d.startQueueWorker()   // Queue
 	return d
+}
+
+// updateStats will update device stats
+func (d *Device) updateStats() {
+	stats.UpdateDeviceConnectionStatus(d.Serial, d.Connected)
+	batteryCharge, err := d.transfer(cmdBatteryCharge, nil)
+	if err != nil {
+		logger.Log(logger.Fields{"error": err, "serial": d.Serial}).Error("Unable to get battery charge status")
+		return
+	}
+	stats.UpdateBatteryChargeStatus(d.Serial, batteryCharge[3])
 }
 
 // GetRgbProfiles will return RGB profiles for a target device
@@ -381,6 +395,7 @@ func (d *Device) Connect() {
 		d.setupKeyAssignment()     // Setup key assignments
 		d.setupOpenRGBController() // OpenRGB Controller
 		d.setupClusterController() // RGB Cluster
+		d.updateStats()            // Stats
 	}
 }
 
@@ -1108,6 +1123,9 @@ func (d *Device) setHardwareMode() {
 
 // getBatterLevel will return initial battery level
 func (d *Device) getBatterLevel() {
+	if d.Exit {
+		return
+	}
 	batteryLevel, err := d.transfer(cmdBatteryLevel, nil)
 	if err != nil {
 		logger.Log(logger.Fields{"error": err}).Error("Unable to get battery level")
@@ -1541,6 +1559,7 @@ func (d *Device) UpdateDeviceKeyAssignment(keyIndex int, keyAssignment inputmana
 		val.ActionCommand = keyAssignment.ActionCommand
 		val.IsMacro = keyAssignment.IsMacro
 		val.OnRelease = keyAssignment.OnRelease
+		val.DeviceId = keyAssignment.DeviceId
 		d.KeyAssignment[keyIndex] = val
 		d.saveKeyAssignments()
 		d.setupKeyAssignment()
@@ -2413,13 +2432,13 @@ func (d *Device) TriggerKeyAssignment(value uint32) {
 						case 6:
 							if v.ActionRepeat > 0 {
 								for z := 0; z < int(v.ActionRepeat); z++ {
-									inputmanager.InputControlKeyboardText(v.ActionText)
+									inputmanager.InputControlKeyboardText(v)
 									if v.ActionRepeatDelay > 0 && v.ActionRepeat > 1 {
 										time.Sleep(time.Duration(v.ActionRepeatDelay) * time.Millisecond)
 									}
 								}
 							} else {
-								inputmanager.InputControlKeyboardText(v.ActionText)
+								inputmanager.InputControlKeyboardText(v)
 							}
 						case 20:
 							if v.ActionRepeat > 0 && !v.ActionHold {
@@ -2462,6 +2481,9 @@ func (d *Device) TriggerKeyAssignment(value uint32) {
 				break
 			case 11:
 				d.rotateDeviceProfile()
+				break
+			case 23:
+				appmonitor.ManualApplicationProfileChange(val.DeviceId)
 				break
 			}
 		}

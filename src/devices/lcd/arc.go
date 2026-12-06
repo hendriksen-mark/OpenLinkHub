@@ -1,5 +1,9 @@
 package lcd
 
+// Package: LCD Controller
+// Author: Nikola Jurkovic
+// License: GPL-3.0 or later
+
 import (
 	"OpenLinkHub/src/common"
 	"OpenLinkHub/src/config"
@@ -23,6 +27,8 @@ type Arc struct {
 	StartColor  rgb.Color `json:"startColor"`
 	EndColor    rgb.Color `json:"endColor"`
 	TextColor   rgb.Color `json:"textColor"`
+	ChannelId   int       `json:"channelId"`
+	DeviceId    string    `json:"deviceId"`
 }
 
 type ArcModes struct {

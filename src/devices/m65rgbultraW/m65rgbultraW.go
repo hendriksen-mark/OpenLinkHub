@@ -5,6 +5,7 @@ package m65rgbultraW
 // License: GPL-3.0 or later
 
 import (
+	"OpenLinkHub/src/appmonitor"
 	"OpenLinkHub/src/cluster"
 	"OpenLinkHub/src/common"
 	"OpenLinkHub/src/config"
@@ -161,6 +162,7 @@ var (
 	cmdActivateFrontTilt      = []byte{0x01, 0xbb, 0x00}
 	cmdActivateBackTilt       = []byte{0x01, 0xbc, 0x00}
 	cmdBatteryLevel           = []byte{0x02, 0x0f}
+	cmdBatteryCharge          = []byte{0x02, 0x10}
 	cmdOpenSleepWriteEndpoint = []byte{0x01, 0x0d, 0x00, 0x01}
 	cmdSleep                  = map[int][]byte{0: {0x01, 0x37, 0x00}, 1: {0x01, 0x0e, 0x00}}
 	cmdHeartbeat              = []byte{0x12}
@@ -262,6 +264,7 @@ func Init(vendorId, slipstreamId, productId uint16, dev *common.Slipstream, endp
 			9:  "Mouse",
 			10: "Macro",
 			11: "Profile Switch",
+			23: "Global Profile",
 		},
 		InputActions:      inputmanager.GetInputActions(),
 		keyAssignmentFile: "/database/key-assignments/m65RgbUltraW.json",
@@ -280,6 +283,17 @@ func Init(vendorId, slipstreamId, productId uint16, dev *common.Slipstream, endp
 	d.startQueueWorker()   // Queue
 	logger.Log(logger.Fields{"serial": d.Serial, "product": d.Product}).Info("Device successfully initialized")
 	return d
+}
+
+// updateStats will update device stats
+func (d *Device) updateStats() {
+	stats.UpdateDeviceConnectionStatus(d.Serial, d.Connected)
+	batteryCharge, err := d.transfer(cmdBatteryCharge, nil, "updateStats")
+	if err != nil {
+		logger.Log(logger.Fields{"error": err, "serial": d.Serial}).Error("Unable to get battery charge status")
+		return
+	}
+	stats.UpdateBatteryChargeStatus(d.Serial, batteryCharge[3])
 }
 
 // GetRgbProfiles will return RGB profiles for a target device
@@ -391,6 +405,7 @@ func (d *Device) Connect() {
 		d.setSleepTimer()          // Sleep
 		d.setupOpenRGBController() // OpenRGB Controller
 		d.setupClusterController() // RGB Cluster
+		d.updateStats()            // Stats
 	}
 }
 
@@ -1212,6 +1227,9 @@ func (d *Device) SetSleepMode() {
 
 // getBatterLevel will return initial battery level
 func (d *Device) getBatterLevel() {
+	if d.Exit {
+		return
+	}
 	batteryLevel, err := d.transfer(cmdBatteryLevel, nil, "getBatterLevel")
 	if err != nil {
 		logger.Log(logger.Fields{"error": err}).Error("Unable to get battery level")
@@ -1662,6 +1680,7 @@ func (d *Device) UpdateDeviceKeyAssignment(keyIndex int, keyAssignment inputmana
 		val.ActionCommand = keyAssignment.ActionCommand
 		val.IsMacro = keyAssignment.IsMacro
 		val.OnRelease = keyAssignment.OnRelease
+		val.DeviceId = keyAssignment.DeviceId
 		d.KeyAssignment[keyIndex] = val
 		d.saveKeyAssignments()
 		d.setupKeyAssignment()
@@ -2562,13 +2581,13 @@ func (d *Device) TriggerKeyAssignment(value uint32) {
 						case 6:
 							if v.ActionRepeat > 0 {
 								for z := 0; z < int(v.ActionRepeat); z++ {
-									inputmanager.InputControlKeyboardText(v.ActionText)
+									inputmanager.InputControlKeyboardText(v)
 									if v.ActionRepeatDelay > 0 && v.ActionRepeat > 1 {
 										time.Sleep(time.Duration(v.ActionRepeatDelay) * time.Millisecond)
 									}
 								}
 							} else {
-								inputmanager.InputControlKeyboardText(v.ActionText)
+								inputmanager.InputControlKeyboardText(v)
 							}
 						case 20:
 							if v.ActionRepeat > 0 && !v.ActionHold {
@@ -2611,6 +2630,9 @@ func (d *Device) TriggerKeyAssignment(value uint32) {
 				break
 			case 11:
 				d.rotateDeviceProfile()
+				break
+			case 23:
+				appmonitor.ManualApplicationProfileChange(val.DeviceId)
 				break
 			}
 		}
@@ -2713,13 +2735,13 @@ func (d *Device) TriggerTiltAssignment(value uint32) {
 					case 6:
 						if v.ActionRepeat > 0 {
 							for z := 0; z < int(v.ActionRepeat); z++ {
-								inputmanager.InputControlKeyboardText(v.ActionText)
+								inputmanager.InputControlKeyboardText(v)
 								if v.ActionRepeatDelay > 0 && v.ActionRepeat > 1 {
 									time.Sleep(time.Duration(v.ActionRepeatDelay) * time.Millisecond)
 								}
 							}
 						} else {
-							inputmanager.InputControlKeyboardText(v.ActionText)
+							inputmanager.InputControlKeyboardText(v)
 						}
 					case 20:
 						if v.ActionRepeat > 0 && !v.ActionHold {
@@ -2762,6 +2784,9 @@ func (d *Device) TriggerTiltAssignment(value uint32) {
 			break
 		case 11:
 			d.rotateDeviceProfile()
+			break
+		case 23:
+			appmonitor.ManualApplicationProfileChange(val.DeviceId)
 			break
 		}
 	}

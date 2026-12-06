@@ -400,6 +400,8 @@ func Init(vendorId, productId uint16, serial, path string) *common.Device {
 			100: "Arc",
 			101: "Double Arc",
 			102: "Animation",
+			103: "Dots",
+			104: "Fill",
 		},
 		LCDRotations: map[int]string{
 			0: "default",
@@ -5640,31 +5642,74 @@ func (d *Device) setupLCD() {
 										)
 										d.transferToLcd(buffer, lcdDevice.Lcd)
 									}
+								case lcd.DisplayDots:
+									{
+										values := []float32{
+											temperatures.GetCpuTemperature(),
+											temperatures.GetGpuTemperature(),
+											d.getLiquidTemperature(),
+											float32(systeminfo.GetCpuUtilization()),
+											float32(systeminfo.GetGPUUtilization()),
+											float32(d.getPumpSpeed()),
+											0, // Temperature probe placeholder
+										}
+										image := lcd.GenerateDotsScreenImage(values)
+										if image != nil {
+											d.transferToLcd(image, lcdDevice.Lcd)
+										}
+									}
+								case lcd.DisplayFill:
+									{
+										values := []float32{
+											temperatures.GetCpuTemperature(),
+											temperatures.GetGpuTemperature(),
+											d.getLiquidTemperature(),
+											float32(systeminfo.GetCpuUtilization()),
+											float32(systeminfo.GetGPUUtilization()),
+											float32(d.getPumpSpeed()),
+											0, // Temperature probe placeholder
+										}
+										image := lcd.GenerateFillScreenImage(values)
+										if image != nil {
+											d.transferToLcd(image, lcdDevice.Lcd)
+										}
+									}
 								case lcd.DisplayArc:
 									{
 										val := 0
 										arcType := 0
 										sensor := 0
 										switch lcd.GetArc().Sensor {
-										case 0:
+										case 0: // CPU temperature
 											val = int(temperatures.GetCpuTemperature())
 											break
-										case 1:
+										case 1: // GPU temperature
 											val = int(temperatures.GetGpuTemperature())
 											arcType = 1
 											break
-										case 2:
+										case 2: // Liquid temperature
 											val = int(d.getLiquidTemperature())
 											arcType = 2
 											sensor = 2
 											break
-										case 3:
+										case 3: // CPU utilization
 											val = int(systeminfo.GetCpuUtilization())
 											sensor = 3
 											break
-										case 4:
+										case 4: // GPU utilization
 											val = systeminfo.GetGPUUtilization()
 											sensor = 4
+											break
+										case 5: // Pump speed
+											val = int(d.getPumpSpeed())
+											sensor = 5
+											arcType = 5
+											break
+										case 6: // Temperature Probe
+											val = 0
+											sensor = 6
+											arcType = 6
+											break
 										}
 										image := lcd.GenerateArcScreenImage(arcType, sensor, val)
 										if image != nil {
@@ -5679,6 +5724,8 @@ func (d *Device) setupLCD() {
 											d.getLiquidTemperature(),
 											float32(systeminfo.GetCpuUtilization()),
 											float32(systeminfo.GetGPUUtilization()),
+											float32(d.getPumpSpeed()),
+											0, // Temperature probe placeholder
 										}
 										image := lcd.GenerateDoubleArcScreenImage(values)
 										if image != nil {

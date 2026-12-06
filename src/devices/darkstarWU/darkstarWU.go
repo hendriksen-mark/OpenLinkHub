@@ -28,6 +28,7 @@ import (
 	"sync"
 	"time"
 
+	"OpenLinkHub/src/appmonitor"
 	"github.com/sstallion/go-hid"
 )
 
@@ -166,6 +167,7 @@ var (
 	cmdActivateFrontTilt      = []byte{0x01, 0xbb, 0x00}
 	cmdActivateBackTilt       = []byte{0x01, 0xbc, 0x00}
 	cmdBatteryLevel           = []byte{0x02, 0x0f}
+	cmdBatteryCharge          = []byte{0x02, 0x10}
 	bufferSize                = 64
 	bufferSizeWrite           = bufferSize + 1
 	headerSize                = 2
@@ -268,6 +270,7 @@ func Init(vendorId, productId uint16, _, path string) *common.Device {
 			9:  "Mouse",
 			10: "Macro",
 			11: "Profile Switch",
+			23: "Global Profile",
 		},
 		InputActions:      inputmanager.GetInputActions(),
 		keyAssignmentFile: "/database/key-assignments/darkstarW.json",
@@ -304,9 +307,21 @@ func Init(vendorId, productId uint16, _, path string) *common.Device {
 	d.setupClusterController() // RGB Cluster
 	d.createDevice()           // Device register
 	d.startQueueWorker()       // Queue
+	d.updateStats()            // Stats
 	logger.Log(logger.Fields{"serial": d.Serial, "product": d.Product}).Info("Device successfully initialized")
 
 	return d.instance
+}
+
+// updateStats will update device stats
+func (d *Device) updateStats() {
+	stats.UpdateDeviceConnectionStatus(d.Serial, d.Connected)
+	batteryCharge, err := d.transfer(cmdBatteryCharge, nil)
+	if err != nil {
+		logger.Log(logger.Fields{"error": err, "serial": d.Serial}).Error("Unable to get battery charge status")
+		return
+	}
+	stats.UpdateBatteryChargeStatus(d.Serial, batteryCharge[3])
 }
 
 // createDevice will create new device register object
@@ -1174,6 +1189,9 @@ func (d *Device) setHardwareMode() {
 
 // getBatterLevel will return initial battery level
 func (d *Device) getBatterLevel() {
+	if d.Exit {
+		return
+	}
 	batteryLevel, err := d.transfer(cmdBatteryLevel, nil)
 	if err != nil {
 		logger.Log(logger.Fields{"error": err}).Error("Unable to get battery level")
@@ -1617,6 +1635,7 @@ func (d *Device) UpdateDeviceKeyAssignment(keyIndex int, keyAssignment inputmana
 		val.ActionCommand = keyAssignment.ActionCommand
 		val.IsMacro = keyAssignment.IsMacro
 		val.OnRelease = keyAssignment.OnRelease
+		val.DeviceId = keyAssignment.DeviceId
 		d.KeyAssignment[keyIndex] = val
 		d.saveKeyAssignments()
 		d.setupKeyAssignment()
@@ -2628,13 +2647,13 @@ func (d *Device) triggerKeyAssignment(value uint32) {
 						case 6:
 							if v.ActionRepeat > 0 {
 								for z := 0; z < int(v.ActionRepeat); z++ {
-									inputmanager.InputControlKeyboardText(v.ActionText)
+									inputmanager.InputControlKeyboardText(v)
 									if v.ActionRepeatDelay > 0 && v.ActionRepeat > 1 {
 										time.Sleep(time.Duration(v.ActionRepeatDelay) * time.Millisecond)
 									}
 								}
 							} else {
-								inputmanager.InputControlKeyboardText(v.ActionText)
+								inputmanager.InputControlKeyboardText(v)
 							}
 						case 20:
 							if v.ActionRepeat > 0 && !v.ActionHold {
@@ -2677,6 +2696,9 @@ func (d *Device) triggerKeyAssignment(value uint32) {
 				break
 			case 11:
 				d.rotateDeviceProfile()
+				break
+			case 23:
+				appmonitor.ManualApplicationProfileChange(val.DeviceId)
 				break
 			}
 		}
@@ -2779,13 +2801,13 @@ func (d *Device) triggerTiltAssignment(value uint32) {
 					case 6:
 						if v.ActionRepeat > 0 {
 							for z := 0; z < int(v.ActionRepeat); z++ {
-								inputmanager.InputControlKeyboardText(v.ActionText)
+								inputmanager.InputControlKeyboardText(v)
 								if v.ActionRepeatDelay > 0 && v.ActionRepeat > 1 {
 									time.Sleep(time.Duration(v.ActionRepeatDelay) * time.Millisecond)
 								}
 							}
 						} else {
-							inputmanager.InputControlKeyboardText(v.ActionText)
+							inputmanager.InputControlKeyboardText(v)
 						}
 					case 20:
 						if v.ActionRepeat > 0 && !v.ActionHold {
@@ -2828,6 +2850,9 @@ func (d *Device) triggerTiltAssignment(value uint32) {
 			break
 		case 11:
 			d.rotateDeviceProfile()
+			break
+		case 23:
+			appmonitor.ManualApplicationProfileChange(val.DeviceId)
 			break
 		}
 	}
@@ -2934,6 +2959,7 @@ func (d *Device) setKeepAlive() {
 					return
 				}
 				d.keepAlive()
+				d.getBatterLevel()
 			case <-d.keepAliveChan:
 				d.timerKeepAlive.Stop()
 				return

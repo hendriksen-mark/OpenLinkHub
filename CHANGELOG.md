@@ -1,5 +1,257 @@
+## 2026-11-28
+
+* recover non-internal profiles (5cf1722f)
+* temperature graph fixups (9bf72b42)
+
+## 2026-11-27
+
+* missing headers, typos (4e63b6a4)
+* mark new profiles as non-internals (d5064f7e)
+
+## 2026-11-26
+
+* typos (da2083a9)
+* h60i rgb pro xt (e9f543f8)
+
+## 2026-11-25
+
+* Merge pull request #602 from trollingmemz-jpg/fix/multi-dimm-openrgb (5d6a8df1)
+* Fix duplicate OpenRGB controller serials for multiple DIMMs (278f52ce)
+
+## 2026-11-23
+
+* Merge pull request #597 from fredericnoel/add-k70lux-fr-layout (160ca931)
+* text macro changes (e90ad40c)
+
+## 2026-11-22
+
+* Fix French K70 LUX layout geometry and update to version 2 (5e255173)
+* Add French AZERTY layout for Corsair K70 LUX (cae24525)
+
+## 2026-11-21
+
+* sabre v3 pro purevector (aa84b9a5)
+* changelog (7fce4873)
+* fixups (c7d0a593)
+* Merge pull request #595 from ThatsR4d/feat/temperature-sources-api (5638a7e7)
+
+## 2026-11-20
+
+* api: add GET /api/temperatureSources (45b1df86)
+* Merge pull request #592 from ThatsR4d/fix/scheduler-route (ac77c59a)
+* Merge pull request #591 from ThatsR4d/fix/cc-led-mode (43598e01)
+* Merge pull request #590 from ThatsR4d/fix/cc-rgb-bulk (83947544)
+* Merge pull request #589 from ThatsR4d/fix/rgb-override-speed (f664c927)
+* allow channel 0 in profiles https://github.com/jurkovic-nikola/OpenLinkHub/issues/588 (372feafb)
+* block internal profiles https://github.com/jurkovic-nikola/OpenLinkHub/issues/587 (a7ccf334)
+
+## 2026-11-18
+
+* server: remove the /scheduler route (2c26d837)
+* cc: drop the "led" RGB mode (c2ee3113)
+* cc: add UpdateRgbProfileBulk (37b6721e)
+* rgb override: accept speeds up to 10 (51447794)
+
+## 2026-11-14
+
+* changelog (4b59c5a2)
+
+## 2026-11-09
+
+* Merge pull request #580 from Worrieddinosaur/feat/numlock-key (3048db0b)
+* inputmanager: add Num Lock key (09976d41)
+
+## 2026-11-07
+
+* revert this for now (6fc84cba)
+* battery changes (7a07d52f)
+* cluster should be available via api (7c3a5204)
+* battery changes (eaa4e9dc)
+* sabre v2 pro cf https://github.com/jurkovic-nikola/OpenLinkHub/issues/579 (76e6b3f2)
+
+## 2026-11-06
+
+* Merge pull request #578 from Marukooh/nvidia-float-temperature (1efa8b62)
+* nvidia: accept decimal GPU temperature from nvidia-smi (e91e51bb)
+* fixup (6e5a4e7f)
+* Merge pull request #575 from D3LZ-D3LZ-D3LZ/pr/lnpro-temperature-smoothing (97c02138)
+* Merge pull request #574 from D3LZ-D3LZ-D3LZ/pr/lnpro-hardware-off (f3979a93)
+* Merge pull request #573 from D3LZ-D3LZ-D3LZ/pr/lnpro-custom-led-count (f2ecd11a)
+* lnpro: keep temperature smoothing state across frames (8ee64e8f)
+* lnpro: add Off hardware lights mode (021576f2)
+* lnpro: custom external device with configurable LED count (57424fee)
+
+## 2026-11-05
+
+* fixup (1a8765bd)
+* return list of compatible sensors in api (4641cfbc)
+* Merge pull request #572 from D3LZ-D3LZ-D3LZ/pr/memory-i2c-symlink (46d8c227)
+* Merge pull request #571 from D3LZ-D3LZ-D3LZ/pr/lnpro-usage-page (2c483881)
+* memory: resolve i2c device symlinks (52ca5885)
+* lnpro: match Lighting Node Pro by HID usage page (dd39c9b1)
+
+## 2026-11-04
+
+* init map (67144e43)
+* macro loop https://github.com/jurkovic-nikola/OpenLinkHub/issues/570 (8c24893a)
+* dont error out on dongles via api (3123f52d)
+
+## 2026-11-03
+
+* nexus constructor (1b88268c)
+* little bugger (8cf266d2)
+* strafe key changes (8ca8a815)
+* docs update (2a98f023)
+* strafe rgb https://github.com/jurkovic-nikola/OpenLinkHub/issues/556 (a07a7c3b)
+
+## 2026-11-02
+
+* readme update (1585563a)
+* Merge pull request #565 from PareAttila/main (480f18ce)
+* js fixup (d6ae7154)
+* readme update (3dade3eb)
+* application integration, global profiles (e0b74336)
+
+## 2026-11-01
+
+*    headsetdongle: add PID 2628 (0x0A44) to paired device discovery (e091e16c)
+* changelog (a08204cf)
+
+## 2026-10-31
+
+* media player translation (0fa37bf1)
+* media player fixup (227e9ec6)
+* change api links (63016243)
+* reload page upon settings reset (e37703ea)
+* widgets: cooling overview, memory stats, profiles switch, storage stats, temperature history (f497090e)
+* readme update (19907ea5)
+* changelog (efd2bf97)
+* xeneon settings reset (dcb63d47)
+* xeneon brightness, contrast, backlight, color tone (efdcaf07)
+* udev permissions (7b837504)
+* kiosk mode button (aca4acc4)
+* xeneon edge (0fb6eab0)
+* changelog (62b14e4b)
+
+## 2026-10-30
+
+* fill colors (30cb5128)
+* lcd fill (0c31a744)
+* lcd dots (7c844950)
+
+## 2026-10-29
+
+* galleon 100 sd (3022f830)
+
+## 2026-10-28
+
+* basic dashboard auth and tls (a9f46cbb)
+
+## 2026-10-27
+
+* keyboard profile change / switch (cf73bedb)
+
+## 2026-10-26
+
+* ignore this folder (b2670865)
+* docs update (79198e40)
+* docs update (52549f4f)
+* temperature probes for any lcd https://github.com/jurkovic-nikola/OpenLinkHub/issues/564 (dd8e8e58)
+* mobo operating modes (575fec6b)
+
+## 2026-10-25
+
+* devcontainer version bump (f3168ed9)
+* missing readme (88f9254e)
+* go 1.26 (12896c49)
+* close dead handle (d811c2a3)
+* psu changes (86e64997)
+
+## 2026-10-24
+
+* changelog (949561e1)
+* k70 rgb rapidfire openrgb support (cdc402b5)
+* k65 rgb openrgb support (f05d9374)
+* k68 rgb openrgb support (12df63d5)
+* k65 rgb rapidfire openrgb support (624881e5)
+* k95 openrgb support (39158245)
+* k57 rgb wireless openrgb support (wired) (1d02f721)
+* k95 platinum openrgb support (e346d3df)
+* missing profile save (cf0bd11d)
+* strafe rgb mk2openrgb support (3402a3eb)
+* k60 rgb pro low profile openrgb support (49687fd2)
+* k60 rgb pro openrgb support (585922ac)
+* k55 openrgb support (b6e781fa)
+* k55 rgb pro xt openrgb support (d727e5fb)
+* k55 core openrgb support (2abc24cd)
+* k55 rgb pro openrgb support (8328ff53)
+* k55 core tkl openrgb support (828d86b8)
+* k95 platinum xt openrgb support (2623dadc)
+* k100 openrgb support (38c386d9)
+* k70 rgb lux openrgb support (22ddd3f7)
+* k70 rgb mk2 openrgb support (88e3b281)
+* k70 core openrgb support (cc66525b)
+* k70 max openrgb support (faa0a35f)
+* k70 pro tkl openrgb support (wired) (60343d64)
+* k70 core tkl wireless openrgb support (wired) (830c42d8)
+* k70 core tkl openrgb support (386e4d8c)
+* k70 rgb tkl cs openrgb support (354dfad7)
+* k70 pro openrgb support (2e8e2ae1)
+* k100 air openrgb support (wired) (eecd7831)
+* vanguard 96 wireless openrgb support (wired) (cf2839cf)
+* vanguard 99 air openrgb support (wired) (6e327438)
+* vanguard 99 air fixups (827caa78)
+* vanguard 96 pro openrgb support (9c67e9be)
+* vanguard 96 openrgb support (f5ad78c2)
+* makr 75 openrgb support (a3631c9c)
+* clipper pro mini 60 openrgb support (1fcb4dcc)
+* k65 pro mini openrgb support (d3fdb5fb)
+
+## 2026-10-23
+
+* 5000t case detection (94042951)
+* this is not needed anymore (25fe0611)
+
+## 2026-10-22
+
+* k65 plus openrgb support (wired) (e3cae8cb)
+* k70 pro mini openrgb support (wired) (44c9c1f5)
+* initial openrgb keyboard support (k65 rgb mini) (3a42ec1e)
+
+## 2026-10-18
+
+* k100 profile switch (c8c1d2a9)
+* lcd crash https://github.com/jurkovic-nikola/OpenLinkHub/issues/555 (5fe1d715)
+* Merge pull request #554 from UmutBuu/fix/fan-status-0x02 (9d8e2677)
+
+## 2026-10-17
+
+* fix(cc,ccxt): accept 0x02 as connected fan status (zero-RPM) (c3dd2b02)
+* Update cc.go (85742b7b)
+
+## 2026-10-13
+
+* allow 0 for mobo header mode https://github.com/jurkovic-nikola/OpenLinkHub/issues/549 (1d3b8495)
+
+## 2026-10-11
+
+* remove Power Supply from device name (HX1000i, HX1200i Power Supply, ...) (9b4169b0)
+* cleanup (2a7a1658)
+* Merge pull request #545 from xerktech/fix-duplicate-psu (d7bf769f)
+
+## 2026-10-10
+
+* psuhid: skip stale responses instead of failing every later transfer (74799624)
+* psuhid: time out unanswered reads and keep refresh state per device (43dce969)
+
+## 2026-10-09
+
+* Export PSU telemetry on the Prometheus endpoint (ff90a090)
+* Keep identical serial-less devices apart (two HX1500i PSUs) (52c86a5d)
+
 ## 2026-10-06
 
+* changelog (2d772995)
 * leftovers (8b419f20)
 * leftovers (f086283f)
 * docs (869ee92e)

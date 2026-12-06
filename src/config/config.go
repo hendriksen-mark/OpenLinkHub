@@ -46,6 +46,8 @@ type Configuration struct {
 	EnableMotherboard         bool     `json:"enableMotherboard"`
 	MotherboardBiosOnExit     bool     `json:"motherboardBiosOnExit"`
 	MemoryRegisterOverride    []byte   `json:"memoryRegisterOverride"`
+	AppMonitor                bool     `json:"appMonitor"`
+	EnableBatteryIntegration  bool     `json:"enableBatteryIntegration"`
 	ArduinoTemperaturePort    string   `json:"arduinoTemperaturePort"`
 	ArduinoTemperatureBaud    int      `json:"arduinoTemperatureBaud"`
 	ArduinoCurrentPort        string   `json:"arduinoCurrentPort"`
@@ -78,6 +80,8 @@ var (
 		"enableMotherboard":         false,
 		"motherboardBiosOnExit":     false,
 		"memoryRegisterOverride":    make([]byte, 0),
+		"appMonitor":                false,
+		"enableBatteryIntegration":  false,
 		"arduinoTemperaturePort":    "",
 		"arduinoTemperatureBaud":    115200,
 		"arduinoCurrentPort":        "",
@@ -179,6 +183,8 @@ func upgradeFile(cfg string) {
 			EnableMotherboard:         false,
 			MotherboardBiosOnExit:     false,
 			MemoryRegisterOverride:    make([]byte, 0),
+			AppMonitor:                false,
+			EnableBatteryIntegration:  false,
 			ArduinoTemperaturePort:    "",
 			ArduinoTemperatureBaud:    115200,
 			ArduinoCurrentPort:        "",

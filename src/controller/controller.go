@@ -5,7 +5,10 @@ package controller
 // License: GPL-3.0 or later
 
 import (
+	"OpenLinkHub/src/applications"
+	"OpenLinkHub/src/appmonitor"
 	"OpenLinkHub/src/audio"
+	"OpenLinkHub/src/battery"
 	"OpenLinkHub/src/config"
 	"OpenLinkHub/src/dashboard"
 	"OpenLinkHub/src/devices"
@@ -45,10 +48,13 @@ func Start() {
 	temperatures.Init() // Temperatures
 	keyboards.Init()    // Keyboards
 	inputmanager.Init() // Input Manager
+	applications.Init() // Applications
+	appmonitor.Init()   // App Monitor
 	stats.Init()        // Statistics
 	macro.Init()        // Macro
 	motherboards.Init() // Motherboards
 	devices.Init()      // Devices
+	battery.Init()      // Desktop battery
 	monitor.Init()      // Monitor
 	language.Init()     // Language
 	scheduler.Init()    // Scheduler
@@ -57,6 +63,8 @@ func Start() {
 
 // Stop will stop device control
 func Stop() {
+	battery.Stop()      // Desktop battery
+	appmonitor.Stop()   // App Monitor
 	devices.Stop()      // Devices
 	inputmanager.Stop() // Cleanup virtual devices
 	audio.StopAudio()   // Virtual Audio
