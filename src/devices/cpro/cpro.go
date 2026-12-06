@@ -167,6 +167,7 @@ var (
 	i2cPrefix                  = "i2c"
 	rgbProfileUpgrade          = []string{
 		"arc",
+		"cpu-gpu-temperature",
 		"gradient",
 		"pastelrainbow",
 		"pastelspiralrainbow",
@@ -1169,6 +1170,18 @@ func (d *Device) UpdateDeviceSpeed(channelId int, value uint16) uint8 {
 		return 1
 	}
 	return 0
+}
+
+// GetRailVoltages returns a copy of the latest PSU rail voltages
+func (d *Device) GetRailVoltages() map[string]float32 {
+	d.deviceLock.Lock()
+	defer d.deviceLock.Unlock()
+
+	result := make(map[string]float32, len(d.RailVoltages))
+	for _, rail := range d.RailVoltages {
+		result[rail.Name] = rail.Value
+	}
+	return result
 }
 
 // GetTemperatureProbes will return a list of temperature probes
