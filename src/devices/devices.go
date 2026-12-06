@@ -135,13 +135,14 @@ import (
 	"OpenLinkHub/src/smbus"
 	"OpenLinkHub/src/usb"
 	"OpenLinkHub/src/version"
-	"github.com/sstallion/go-hid"
 	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
 	"sync"
+
+	"github.com/sstallion/go-hid"
 )
 
 type deviceRegister func(vid, pid uint16, serial, path string) *common.Device
@@ -372,6 +373,22 @@ func GetCurrentSensors() interface{} {
 		}
 	}
 	return sensors
+}
+
+// GetRailVoltages returns PSU rail voltages (e.g. "+12V") from the first Commander Pro found
+func GetRailVoltages() map[string]float32 {
+	for _, device := range devices {
+		if device.ProductType != common.ProductTypeCPro {
+			continue
+		}
+		res := CallDeviceMethod(device.Serial, "GetRailVoltages")
+		if len(res) > 0 {
+			if m, ok := res[0].Interface().(map[string]float32); ok {
+				return m
+			}
+		}
+	}
+	return nil
 }
 
 // UpdateDeviceMetrics will update device metrics
