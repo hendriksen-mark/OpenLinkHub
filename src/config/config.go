@@ -54,6 +54,7 @@ type Configuration struct {
 	ArduinoCurrentBaud        int      `json:"arduinoCurrentBaud"`
 	ArduinoMonitorPort        string   `json:"arduinoMonitorPort"`
 	ArduinoMonitorBaud        int      `json:"arduinoMonitorBaud"`
+	EnableHwmon               bool     `json:"enableHwmon"`
 }
 
 var (
@@ -88,6 +89,7 @@ var (
 		"arduinoCurrentBaud":        115200,
 		"arduinoMonitorPort":        "",
 		"arduinoMonitorBaud":        115200,
+		"enableHwmon":               false,
 	}
 	systemService = true
 )
@@ -191,6 +193,7 @@ func upgradeFile(cfg string) {
 			ArduinoCurrentBaud:        115200,
 			ArduinoMonitorPort:        "",
 			ArduinoMonitorBaud:        115200,
+			EnableHwmon:               false,
 		}
 		saveConfigSettings(value)
 	} else {

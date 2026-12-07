@@ -476,7 +476,7 @@ func (d *Device) GetTemperatureProbes() *[]TemperatureProbe {
 	return d.TemperatureProbes
 }
 
-// getManufacturer will return device manufacturer
+// getDebugMode will set debug mode
 func (d *Device) getDebugMode() {
 	d.Debug = config.GetConfig().Debug
 }
@@ -2183,6 +2183,7 @@ func (d *Device) setTemperatures() {
 				device.Label,
 				key,
 				d.Devices[device.ChannelId].Temperature,
+				0,
 			)
 		}
 	}
